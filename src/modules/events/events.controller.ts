@@ -1,0 +1,139 @@
+import type { Request, Response } from "express";
+import { eventService } from "./events.service";
+
+const createEvent = async (req: Request, res: Response) => {
+  console.log(req.body);
+
+  try {
+    const result = await eventService.createEventIntoDB(req.body, req.user!.id);
+
+    res.status(201).json({
+      success: true,
+      message: "Event created successfully!",
+      //data: result.rows[0],
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const getAllEvents = async (req: Request, res: Response) => {
+  console.log("From Controller", req.user);
+  try {
+    const result = await eventService.getAllEventsFromDB();
+    // console.log(result);
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully!",
+      data: result.rows,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const getSingleEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params; // req.params.id
+
+    if (!id) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid event Id!",
+      });
+    }
+
+    const result = await eventService.getSingleEventFromDB(id as string);
+    // console.log(result);
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "Event not found!!",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully!",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const updateUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await eventService.updateUserFromDB(req.body, id as string);
+    // console.log(result);
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User not found!!",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User updated successfully!",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const deleteUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await eventService.deleteUserFromDB(id as string);
+    // console.log(result);
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User not found!!",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User deleted successfully!",
+      // data: result.rows[0],
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+export const eventController = {
+  createEvent,
+  getAllEvents,
+  getSingleEvent,
+  updateUser,
+  deleteUser,
+};
