@@ -83,19 +83,19 @@ const updateEvent = async (req: Request, res: Response) => {
     // console.log(result);
 
     if (result.rowCount === 0) {
-      res.status(404).json({
+      return res.status(404).json({
         success: false,
         message: "Event not found!!",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Event updated successfully!",
       data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error?.message,
       error: error,
@@ -110,19 +110,19 @@ const deleteUser = async (req: Request, res: Response) => {
     // console.log(result);
 
     if (result.rowCount === 0) {
-      res.status(404).json({
+      return res.status(404).json({
         success: false,
         message: "User not found!!",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "User deleted successfully!",
       // data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error?.message,
       error: error,

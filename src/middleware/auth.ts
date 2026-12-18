@@ -19,8 +19,10 @@ const auth = (...roles: Role[]) => {
         });
       }
 
+      let decoded: JwtPayload;
+
       try {
-        const decoded = jwt.verify(token, env.jwt_secret) as JwtPayload;
+        decoded = jwt.verify(token, env.jwt_secret) as JwtPayload;
       } catch (error) {
         return res.status(401).json({
           success: false,

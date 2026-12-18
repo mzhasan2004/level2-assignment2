@@ -89,14 +89,13 @@ const updateEventFromDB = async (payload: any, id: string) => {
     category = COALESCE($3, category),
     date = COALESCE($4, date),
     location = COALESCE($5, location),
-    total_seats = COALESCE($4, total_seats),
-    price = COALESCE($4, price),
+    total_seats = COALESCE($6, total_seats),
+    price = COALESCE($7, price),
     updated_at = NOW() 
-    WHERE id=$5 RETURNING *
+    WHERE id=$8 RETURNING *
       `,
     [
       title ?? null,
-      description ?? null,
       description ?? null,
       category ?? null,
       date ?? null,
