@@ -78,16 +78,29 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
 const updateEvent = async (req: Request, res: Response) => {
   try {
+    const organizer_id = req.user?.id;
+
+    if (!organizer_id) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized user",
+      });
+    }
+
     const { id } = req.params;
-    const result = await eventService.updateEventFromDB(req.body, id as string);
+    const result = await eventService.updateEventFromDB(
+      req.body,
+      id as string,
+      organizer_id,
+    );
     // console.log(result);
 
-    if (result.rowCount === 0) {
+    /*if (result.rowCount === 0) {
       return res.status(404).json({
         success: false,
         message: "Event not found!!",
       });
-    }
+    }*/
 
     return res.status(200).json({
       success: true,
@@ -95,7 +108,7 @@ const updateEvent = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
       error: error,

@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "./event.interface";
-import bcrypt from "bcryptjs";
+import AppError from "../../middleware/AppError";
 
 const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
   //   console.log(req.body);
@@ -76,35 +76,101 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
-const updateEventFromDB = async (payload: any, id: string) => {
-  const { title, description, category, date, location, total_seats, price } =
-    payload;
+const updateEventFromDB = async (
+  payload: any,
+  id: string,
+  organizer_id: number,
+) => {
+  const event = await pool.query(
+    `SELECT organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+
+  if (event.rowCount === 0) {
+    const error: any = new Error("Event not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (event.rows[0].organizer_id !== organizer_id) {
+    const error: any = new Error("You are not authorized");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const fields = Object.keys(payload);
+
+  if (fields.length === 0) {
+    const error: any = new Error("Request body cannot be empty");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const values = Object.values(payload);
+
+  /*const setQuery = fields
+    .map((field, index) => `${field} = $${index + 1}`)
+    .join(", ");*/
+
+  const setQuery = fields.map((field, index) => `${field} = $${index + 1}`);
+
+  // Recalculate seats only when total_seats is supplied
+  if (Object.hasOwn(payload, "total_seats")) {
+    const total_seats = Number(payload.total_seats);
+
+    if (!Number.isInteger(total_seats) || total_seats <= 0) {
+      const error: any = new Error("Invalid total_seats");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const soldResult = await pool.query(
+      `
+      SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+      FROM bookings
+      WHERE event_id = $1 AND status = 'confirmed'
+      `,
+      [id],
+    );
+
+    const sold = Number(soldResult.rows[0].sold);
+    const available_seats = total_seats - sold;
+
+    if (available_seats < 0) {
+      const error: any = new Error(
+        "Total seats cannot be less than tickets already sold",
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    values.push(available_seats);
+    setQuery.push(`available_seats = $${values.length}`);
+  }
+
+  setQuery.push("updated_at = NOW()");
+  values.push(id);
 
   const result = await pool.query(
     `
-    UPDATE events 
-    SET
-    title = COALESCE($1, title),  
-    description = COALESCE($2, description),
-    category = COALESCE($3, category),
-    date = COALESCE($4, date),
-    location = COALESCE($5, location),
-    total_seats = COALESCE($6, total_seats),
-    price = COALESCE($7, price),
-    updated_at = NOW() 
-    WHERE id=$8 RETURNING *
-      `,
-    [
-      title ?? null,
-      description ?? null,
-      category ?? null,
-      date ?? null,
-      location ?? null,
-      total_seats ?? null,
-      price ?? null,
-      id,
-    ],
+    UPDATE events
+    SET ${setQuery.join(", ")}
+    WHERE id = $${values.length}
+    RETURNING *
+    `,
+    values,
   );
+
+  /*const result = await pool.query(
+    `
+    UPDATE events
+    SET ${setQuery}, updated_at = NOW()
+    WHERE id = $${fields.length + 1}
+    RETURNING *
+    `,
+    [...values, id],
+  );*/
+
   return result;
 };
 
