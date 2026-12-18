@@ -49,12 +49,30 @@ const getAllEventsFromDB = async () => {
 };
 
 const getSingleEventFromDB = async (id: string) => {
-  const result = await pool.query(
+  /*const result = await pool.query(
     `
     SELECT * FROM events WHERE id=$1  
       `,
     [id],
+  );*/
+
+  const result = await pool.query(
+    `
+    SELECT 
+      events.*, 
+      JSON_BUILD_OBJECT(
+        'id', 'user.id',
+        'name', 'user.name',
+        'email', 'user.email'
+      ) AS organizer
+    FROM events 
+    JOIN users 
+      on events.organizer_id = users.id 
+    WHERE events.id=$1  
+      `,
+    [id],
   );
+
   return result;
 };
 
