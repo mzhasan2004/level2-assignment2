@@ -7,14 +7,14 @@ const createEvent = async (req: Request, res: Response) => {
   try {
     const result = await eventService.createEventIntoDB(req.body, req.user!.id);
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Event created successfully!",
       //data: result.rows[0],
       data: result,
     });
   } catch (error: any) {
-    res.status(400).json({
+    return res.status(400).json({
       success: false,
       message: error?.message,
       error: error,
@@ -27,13 +27,13 @@ const getAllEvents = async (req: Request, res: Response) => {
   try {
     const result = await eventService.getAllEventsFromDB();
     // console.log(result);
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Events retrieved successfully!",
       data: result.rows,
     });
   } catch (error: any) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error?.message,
       error: error,
@@ -46,13 +46,40 @@ const getSingleEvent = async (req: Request, res: Response) => {
     const { id } = req.params; // req.params.id
 
     if (!id) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: "Invalid event Id!",
       });
     }
 
     const result = await eventService.getSingleEventFromDB(id as string);
+    // console.log(result);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found!!",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully!",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const updateEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await eventService.updateEventFromDB(req.body, id as string);
     // console.log(result);
 
     if (result.rowCount === 0) {
@@ -64,34 +91,7 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
     res.status(200).json({
       success: true,
-      message: "Event retrieved successfully!",
-      data: result.rows[0],
-    });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
-  }
-};
-
-const updateUser = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const result = await eventService.updateUserFromDB(req.body, id as string);
-    // console.log(result);
-
-    if (result.rowCount === 0) {
-      res.status(404).json({
-        success: false,
-        message: "User not found!!",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "User updated successfully!",
+      message: "Event updated successfully!",
       data: result.rows[0],
     });
   } catch (error: any) {
@@ -106,7 +106,7 @@ const updateUser = async (req: Request, res: Response) => {
 const deleteUser = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const result = await eventService.deleteUserFromDB(id as string);
+    const result = await eventService.deleteEventFromDB(id as string);
     // console.log(result);
 
     if (result.rowCount === 0) {
@@ -134,6 +134,6 @@ export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
-  updateUser,
+  updateEvent,
   deleteUser,
 };

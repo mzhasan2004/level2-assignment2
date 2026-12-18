@@ -54,6 +54,8 @@ const auth = (...roles: Role[]) => {
   };
 };
 
+export default auth;
+
 /*const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -113,5 +115,3 @@ const auth = (...roles: Role[]) => {
     }
   };
 };*/
-
-export default auth;

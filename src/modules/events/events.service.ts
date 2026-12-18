@@ -76,29 +76,43 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
-const updateUserFromDB = async (payload: any, id: string) => {
-  const { name, password, age, is_Active } = payload;
+const updateEventFromDB = async (payload: any, id: string) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
 
   const result = await pool.query(
     `
-    UPDATE users 
+    UPDATE events 
     SET
-    name = COALESCE($1, name),  
-    password = COALESCE($2, password),
-    age = COALESCE($3, age),
-    is_Active = COALESCE($4, is_Active),
+    title = COALESCE($1, title),  
+    description = COALESCE($2, description),
+    category = COALESCE($3, category),
+    date = COALESCE($4, date),
+    location = COALESCE($5, location),
+    total_seats = COALESCE($4, total_seats),
+    price = COALESCE($4, price),
     updated_at = NOW() 
     WHERE id=$5 RETURNING *
       `,
-    [name ?? null, password ?? null, age ?? null, is_Active ?? null, id],
+    [
+      title ?? null,
+      description ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
   );
   return result;
 };
 
-const deleteUserFromDB = async (id: string) => {
+const deleteEventFromDB = async (id: string) => {
   const result = await pool.query(
     `
-    DELETE FROM users WHERE id=$1  
+    DELETE FROM events WHERE id=$1  
       `,
     [id],
   );
@@ -109,6 +123,6 @@ export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
-  updateUserFromDB,
-  deleteUserFromDB,
+  updateEventFromDB,
+  deleteEventFromDB,
 };
