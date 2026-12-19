@@ -1,6 +1,5 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "./event.interface";
-import AppError from "../../middleware/AppError";
 
 const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
   //   console.log(req.body);
@@ -59,12 +58,23 @@ const getSingleEventFromDB = async (id: string) => {
   const result = await pool.query(
     `
     SELECT 
-      events.*, 
+      events.id, 
+      events.title,
+      events.description,
+      events.category,
+      events.date,
+      events.location,
+      events.total_seats,
+      events.available_seats,
+      events.price,
+      events.organizer_id,
       JSON_BUILD_OBJECT(
-        'id', 'user.id',
-        'name', 'user.name',
-        'email', 'user.email'
-      ) AS organizer
+        'id', users.id,
+        'name', users.name,
+        'email', users.email
+      ) AS organizer,
+      events.created_at,
+      events.updated_at
     FROM events 
     JOIN users 
       on events.organizer_id = users.id 

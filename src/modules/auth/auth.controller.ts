@@ -29,7 +29,7 @@ const createUser = async (req: Request, res: Response) => {
     ) {
       return res.status(409).json({
         success: false,
-        message: "Email already rgistered",
+        message: "Email already registered",
       });
     } else {
       res.status(400).json({
@@ -37,7 +37,6 @@ const createUser = async (req: Request, res: Response) => {
         //message: error?.message,
         message:
           error instanceof Error ? error.message : "Something went wrong",
-        error: error,
       });
     }
   }
@@ -76,7 +75,6 @@ const loginUser = async (req: Request, res: Response) => {
         success: false,
         //message: error?.message,
         message: "Invalid email or password",
-        error: error,
       });
     } else {
       sendResponse(res, {
@@ -86,7 +84,6 @@ const loginUser = async (req: Request, res: Response) => {
         //message: error?.message,
         message:
           error instanceof Error ? error.message : "Something went wrong",
-        error: error,
       });
     }
   }

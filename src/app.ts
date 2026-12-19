@@ -4,7 +4,7 @@ import express, {
   type Response,
 } from "express";
 import { eventRoute } from "./modules/events/events.route";
-import { profileRoute } from "./modules/profile/profile.route";
+import { bookingRoute } from "./modules/bookings/booking.route";
 import { authRoute } from "./modules/auth/auth.route";
 import logger from "./middleware/logger";
 import globalErrorHandler from "./middleware/globalErrorHandler";
@@ -30,7 +30,7 @@ app.use("/api/v1/auth", authRoute);
 
 app.use("/api/v1/events", eventRoute);
 
-app.use("/api/v1/profiles", profileRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({

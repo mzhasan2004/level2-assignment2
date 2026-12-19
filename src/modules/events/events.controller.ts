@@ -111,6 +111,7 @@ const updateEvent = async (req: Request, res: Response) => {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
+      error: error,
     });
   }
 };
@@ -143,12 +144,13 @@ const deleteEvent = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       message: "Event deleted successfully!",
-      // data: result.rows[0],
+      data: result.rows[0],
     });
   } catch (error: any) {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
+      error: error,
     });
   }
 };
