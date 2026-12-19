@@ -40,14 +40,14 @@ const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
   return event;
 };
 
-/*const getAllEventsFromDB = async () => {
+const getAllEventsFromDB = async () => {
   const result = await pool.query(`
     SELECT * FROM events 
       `);
   return result;
-};*/
+};
 
-const getAllEventsFromDB = async (search?: string) => {
+/*const getAllEventsFromDB = async (search?: string) => {
   const result = await pool.query(
     `
     SELECT * FROM events 
@@ -59,7 +59,7 @@ const getAllEventsFromDB = async (search?: string) => {
     [`%${search || ""}%`],
   );
   return result;
-};
+};*/
 
 const getSingleEventFromDB = async (id: string) => {
   /*const result = await pool.query(

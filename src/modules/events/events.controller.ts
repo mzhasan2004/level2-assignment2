@@ -24,9 +24,10 @@ const createEvent = async (req: Request, res: Response) => {
 const getAllEvents = async (req: Request, res: Response) => {
   console.log("From Controller", req.user);
   try {
-    const search = req.query.search as string | undefined;
+    //const search = req.query.search as string | undefined;
 
-    const result = await eventService.getAllEventsFromDB(search);
+    //const result = await eventService.getAllEventsFromDB(search);
+    const result = await eventService.getAllEventsFromDB();
     // console.log(result);
     return res.status(200).json({
       success: true,
