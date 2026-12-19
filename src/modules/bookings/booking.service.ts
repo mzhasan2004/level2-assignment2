@@ -133,7 +133,7 @@ const cancelBookingFromDB = async (id: string, attendee_id: number) => {
     throw error;
   }
 
-  const event = await pool.query(`SELECT * events WHERE id = $1`, [
+  const event = await pool.query(`SELECT * FROM events WHERE id = $1`, [
     booking.rows[0].event_id,
   ]);
 
@@ -147,7 +147,8 @@ const cancelBookingFromDB = async (id: string, attendee_id: number) => {
   //Release seats
   await pool.query(
     `UPDATE events
-       SET available_seats = available_seats + $1
+       SET available_seats = available_seats + $1,
+       updated_at = NOW()
        WHERE id = $2`,
     [booking.rows[0].tickets_booked, event.rows[0].id],
   );
@@ -156,7 +157,8 @@ const cancelBookingFromDB = async (id: string, attendee_id: number) => {
     `
     UPDATE bookings 
     SET
-    status = $1  
+    status = $1,
+    updated_at = NOW()
     WHERE id=$2 RETURNING *
       `,
     ["cancelled", id],
