@@ -111,34 +111,44 @@ const updateEvent = async (req: Request, res: Response) => {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
 
-const deleteUser = async (req: Request, res: Response) => {
+const deleteEvent = async (req: Request, res: Response) => {
   try {
+    const organizer_id = req.user?.id;
+
+    if (!organizer_id) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized user",
+      });
+    }
+
     const { id } = req.params;
-    const result = await eventService.deleteEventFromDB(id as string);
+    const result = await eventService.deleteEventFromDB(
+      id as string,
+      organizer_id,
+    );
     // console.log(result);
 
     if (result.rowCount === 0) {
       return res.status(404).json({
         success: false,
-        message: "User not found!!",
+        message: "Event not found!!",
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "User deleted successfully!",
+      message: "Event deleted successfully!",
       // data: result.rows[0],
     });
   } catch (error: any) {
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
@@ -148,5 +158,5 @@ export const eventController = {
   getAllEvents,
   getSingleEvent,
   updateEvent,
-  deleteUser,
+  deleteEvent,
 };

@@ -174,13 +174,46 @@ const updateEventFromDB = async (
   return result;
 };
 
-const deleteEventFromDB = async (id: string) => {
+const deleteEventFromDB = async (id: string, organizer_id: number) => {
+  const event = await pool.query(
+    `SELECT organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+
+  if (event.rowCount === 0) {
+    const error: any = new Error("Event not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (event.rows[0].organizer_id !== organizer_id) {
+    const error: any = new Error("You are not authorized");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const booking = await pool.query(
+    `SELECT id FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'
+     LIMIT 1`,
+    [id],
+  );
+
+  if ((booking.rowCount ?? 0) > 0) {
+    const error: any = new Error(
+      "Cannot delete event because confirmed bookings exist",
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
   const result = await pool.query(
     `
     DELETE FROM events WHERE id=$1  
       `,
     [id],
   );
+
   return result;
 };
 

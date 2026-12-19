@@ -508,3 +508,17 @@ Method : PATCH | URL : /api/v1/events/2 | Time : 1797628034037
 Method : PATCH | URL : /api/v1/events/2 | Time : 1797628130011
 
 Method : PATCH | URL : /api/v1/events/2 | Time : 1797628214148
+
+Method : DELETE | URL : /api/v1/events/3 | Time : 1797669314284
+
+Method : DELETE | URL : /api/v1/events/3 | Time : 1797669408426
+
+Method : POST | URL : /api/v1/events | Time : 1797669526731
+
+Method : POST | URL : /api/v1/events | Time : 1797669586590
+
+Method : POST | URL : /api/v1/auth/login | Time : 1797669668992
+
+Method : POST | URL : /api/v1/events | Time : 1797669749159
+
+Method : DELETE | URL : /api/v1/events/2 | Time : 1797669814468
