@@ -594,3 +594,15 @@ Method : GET | URL : /api/v1/bookings | Time : 1797706237459
 Method : GET | URL : /api/v1/bookings | Time : 1797706263724
 
 Method : DELETE | URL : /api/v1/events/6 | Time : 1797707639868
+
+Method : GET | URL : /api/v1/events?search=typescript | Time : 1797708533442
+
+Method : GET | URL : /api/v1/events?search=typescript | Time : 1797708572374
+
+Method : GET | URL : /api/v1/events?search=node | Time : 1797708601556
+
+Method : GET | URL : /api/v1/events?search=express | Time : 1797708609429
+
+Method : GET | URL : /api/v1/events?search=course | Time : 1797708624431
+
+Method : GET | URL : /api/v1/events?search=deep | Time : 1797708647558

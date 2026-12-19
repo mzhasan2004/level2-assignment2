@@ -17,7 +17,6 @@ const createEvent = async (req: Request, res: Response) => {
     return res.status(400).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
@@ -25,7 +24,9 @@ const createEvent = async (req: Request, res: Response) => {
 const getAllEvents = async (req: Request, res: Response) => {
   console.log("From Controller", req.user);
   try {
-    const result = await eventService.getAllEventsFromDB();
+    const search = req.query.search as string | undefined;
+
+    const result = await eventService.getAllEventsFromDB(search);
     // console.log(result);
     return res.status(200).json({
       success: true,
@@ -36,7 +37,6 @@ const getAllEvents = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
@@ -71,7 +71,6 @@ const getSingleEvent = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
@@ -111,7 +110,6 @@ const updateEvent = async (req: Request, res: Response) => {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
@@ -150,7 +148,6 @@ const deleteEvent = async (req: Request, res: Response) => {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
-      error: error,
     });
   }
 };
