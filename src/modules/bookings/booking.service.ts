@@ -127,7 +127,7 @@ const cancelBookingFromDB = async (id: string, attendee_id: number) => {
     throw error;
   }
 
-  if (booking.rows[0].status == "cancelled") {
+  if (booking.rows[0].status === "cancelled") {
     const error: any = new Error("Conflict");
     error.statusCode = 409;
     throw error;
