@@ -12,7 +12,6 @@ const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
   try {
     await client.query("BEGIN");
 
-    // 1. Find event
     const eventResult = await client.query(
       `SELECT id, organizer_id, date, price, available_seats
        FROM events
@@ -29,7 +28,6 @@ const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
 
     const event = eventResult.rows[0];
 
-    // 2. Organizer cannot book own event
     if (event.organizer_id === attendee_id) {
       throw Object.assign(
         new Error("Organizers cannot book their own events"),
@@ -37,24 +35,20 @@ const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
       );
     }
 
-    // 3. Check event date
     if (new Date(event.date).getTime() < Date.now()) {
       throw Object.assign(new Error("Event has already passed"), {
         statusCode: 400,
       });
     }
 
-    // 4. Check available seats
     if (event.available_seats < tickets_booked) {
       throw Object.assign(new Error("Insufficient available seats"), {
         statusCode: 400,
       });
     }
 
-    // 5. Calculate total price
     const total_price = Number(event.price) * tickets_booked;
 
-    // 6. Decrement available seats
     await client.query(
       `UPDATE events
        SET available_seats = available_seats - $1
@@ -62,7 +56,6 @@ const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
       [tickets_booked, event_id],
     );
 
-    // 7. Insert booking
     const result = await client.query(
       `INSERT INTO bookings (
         event_id,
@@ -88,31 +81,6 @@ const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
 };
 
 const getAllBookingsFromDB = async (id: number) => {
-  /*const result = await pool.query(
-    `
-    SELECT * FROM events WHERE id=$1  
-      `,
-    [id],
-  );*/
-
-  /*const result = await pool.query(
-    `
-    SELECT 
-      bookings.*, 
-      JSON_BUILD_OBJECT(
-        'id', events.id,
-        'title', events.title,
-        'date', events.date,
-        'location', events.location
-      ) AS event
-    FROM bookings 
-    JOIN events 
-      on bookings.event_id = events.id 
-    WHERE attendee_id=$1  
-      `,
-    [id],
-  );*/
-
   const result = await pool.query(
     `
     SELECT
@@ -139,7 +107,65 @@ const getAllBookingsFromDB = async (id: number) => {
   return result;
 };
 
+const cancelBookingFromDB = async (id: string, attendee_id: number) => {
+  const booking = await pool.query(
+    `SELECT attendee_id, event_id, tickets_booked, status FROM bookings WHERE id = $1`,
+    [id],
+  );
+
+  if (booking.rowCount === 0) {
+    const error: any = new Error("Booking not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  console.log("Booking ", booking.rows[0]);
+  console.log("Attendee Id", attendee_id);
+  if (booking.rows[0].attendee_id !== attendee_id) {
+    const error: any = new Error("You are not authorized");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (booking.rows[0].status == "cancelled") {
+    const error: any = new Error("Conflict");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const event = await pool.query(`SELECT * events WHERE id = $1`, [
+    booking.rows[0].event_id,
+  ]);
+
+  //Check event date
+  if (new Date(event.rows[0].date).getTime() < Date.now()) {
+    throw Object.assign(new Error("Event has already passed"), {
+      statusCode: 400,
+    });
+  }
+
+  //Release seats
+  await pool.query(
+    `UPDATE events
+       SET available_seats = available_seats + $1
+       WHERE id = $2`,
+    [booking.rows[0].tickets_booked, event.rows[0].id],
+  );
+
+  const result = await pool.query(
+    `
+    UPDATE bookings 
+    SET
+    status = $1  
+    WHERE id=$2 RETURNING *
+      `,
+    ["cancelled", id],
+  );
+  return result;
+};
+
 export const bookingService = {
   createBookingIntoDB,
   getAllBookingsFromDB,
+  cancelBookingFromDB,
 };

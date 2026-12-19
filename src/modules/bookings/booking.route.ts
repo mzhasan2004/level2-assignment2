@@ -16,4 +16,10 @@ router.get(
   bookingController.getAllBookingsForUser,
 );
 
+router.patch(
+  "/:id/cancel",
+  auth("organizer", "attendee"),
+  bookingController.cancelBooking,
+);
+
 export const bookingRoute = router;

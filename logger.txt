@@ -606,3 +606,21 @@ Method : GET | URL : /api/v1/events?search=express | Time : 1797708609429
 Method : GET | URL : /api/v1/events?search=course | Time : 1797708624431
 
 Method : GET | URL : /api/v1/events?search=deep | Time : 1797708647558
+
+Method : GET | URL : /api/v1/bookings/1/cancel | Time : 1797710631898
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797710767514
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797711144215
+
+Method : PATCH | URL : /api/v1/bookings/3/cancel | Time : 1797711257931
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797711287707
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797711422923
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797711480614
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797711634857
+
+Method : PATCH | URL : /api/v1/bookings/10/cancel | Time : 1797711664983
