@@ -572,3 +572,25 @@ Method : GET | URL : /api/v1/bookings | Time : 1797684471381
 Method : GET | URL : /api/v1/bookings | Time : 1797684558460
 
 Method : GET | URL : /api/v1/events/2 | Time : 1797684796506
+
+Method : GET | URL : /api/v1/bookings | Time : 1797705383789
+
+Method : GET | URL : /api/v1/bookings | Time : 1797705706632
+
+Method : GET | URL : /api/v1/bookings | Time : 1797705782748
+
+Method : GET | URL : /api/v1/bookings | Time : 1797705874018
+
+Method : GET | URL : /api/v1/bookings | Time : 1797705928714
+
+Method : POST | URL : /api/v1/auth/login | Time : 1797706010382
+
+Method : GET | URL : /api/v1/bookings | Time : 1797706120083
+
+Method : GET | URL : /api/v1/bookings | Time : 1797706131808
+
+Method : GET | URL : /api/v1/bookings | Time : 1797706237459
+
+Method : GET | URL : /api/v1/bookings | Time : 1797706263724
+
+Method : DELETE | URL : /api/v1/events/6 | Time : 1797707639868
