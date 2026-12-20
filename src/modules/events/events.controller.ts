@@ -10,7 +10,7 @@ const createEvent = async (req: Request, res: Response) => {
     return res.status(201).json({
       success: true,
       message: "Event created successfully!",
-      //data: result.rows[0],
+
       data: result,
     });
   } catch (error: any) {
@@ -27,8 +27,7 @@ const getAllEvents = async (req: Request, res: Response) => {
     const search = req.query.search as string | undefined;
 
     const result = await eventService.getAllEventsFromDB(search);
-    //const result = await eventService.getAllEventsFromDB();
-    // console.log(result);
+
     return res.status(200).json({
       success: true,
       message: "Events retrieved successfully!",
@@ -54,7 +53,6 @@ const getSingleEvent = async (req: Request, res: Response) => {
     }
 
     const result = await eventService.getSingleEventFromDB(id as string);
-    // console.log(result);
 
     if (result.rowCount === 0) {
       return res.status(404).json({
@@ -93,14 +91,6 @@ const updateEvent = async (req: Request, res: Response) => {
       id as string,
       organizer_id,
     );
-    // console.log(result);
-
-    /*if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Event not found!!",
-      });
-    }*/
 
     return res.status(200).json({
       success: true,
@@ -131,7 +121,6 @@ const deleteEvent = async (req: Request, res: Response) => {
       id as string,
       organizer_id,
     );
-    // console.log(result);
 
     if (result.rowCount === 0) {
       return res.status(404).json({

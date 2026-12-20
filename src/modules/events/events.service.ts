@@ -2,10 +2,8 @@ import { pool } from "../../config/db";
 import type { IEvent } from "./event.interface";
 
 const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
-  //   console.log(req.body);
   const { title, description, category, date, location, total_seats, price } =
     payload;
-  //   console.log(title);
 
   const result = await pool.query(
     `
@@ -32,20 +30,9 @@ const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
     ],
   );
 
-  // console.log(result);
-  //delete result.rows[0].password;
-  //return result;
-
   const event = result.rows[0];
   return event;
 };
-
-/*const getAllEventsFromDB = async () => {
-  const result = await pool.query(`
-    SELECT * FROM events 
-      `);
-  return result;
-};*/
 
 const getAllEventsFromDB = async (search?: string) => {
   const result = await pool.query(
@@ -62,13 +49,6 @@ const getAllEventsFromDB = async (search?: string) => {
 };
 
 const getSingleEventFromDB = async (id: string) => {
-  /*const result = await pool.query(
-    `
-    SELECT * FROM events WHERE id=$1  
-      `,
-    [id],
-  );*/
-
   const result = await pool.query(
     `
     SELECT 
@@ -132,13 +112,8 @@ const updateEventFromDB = async (
 
   const values = Object.values(payload);
 
-  /*const setQuery = fields
-    .map((field, index) => `${field} = $${index + 1}`)
-    .join(", ");*/
-
   const setQuery = fields.map((field, index) => `${field} = $${index + 1}`);
 
-  // Recalculate seats only when total_seats is supplied
   if (Object.hasOwn(payload, "total_seats")) {
     const total_seats = Number(payload.total_seats);
 
@@ -184,16 +159,6 @@ const updateEventFromDB = async (
     `,
     values,
   );
-
-  /*const result = await pool.query(
-    `
-    UPDATE events
-    SET ${setQuery}, updated_at = NOW()
-    WHERE id = $${fields.length + 1}
-    RETURNING *
-    `,
-    [...values, id],
-  );*/
 
   return result;
 };

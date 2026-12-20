@@ -23,10 +23,7 @@ app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
 app.use(logger);
 
-//app.use("/api/v1/users", userRoute);
 app.use("/api/v1/auth", authRoute);
-
-//app.use("/api/v1/auth", authRoute);
 
 app.use("/api/v1/events", eventRoute);
 
@@ -40,7 +37,6 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-// Global Error Handling Middleware
 app.use(globalErrorHandler);
 
 export default app;
