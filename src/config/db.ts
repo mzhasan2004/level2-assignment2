@@ -7,7 +7,6 @@ console.log("DATABASE_URL type:", typeof env.database_url);
 export const pool = new Pool({
   connectionString: env.database_url,
 });
-// console.log(pool);
 
 export const initDB = async () => {
   try {

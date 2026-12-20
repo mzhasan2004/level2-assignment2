@@ -3,9 +3,6 @@ import type { IBooking } from "./booking.interface";
 
 const createBookingIntoDB = async (payload: IBooking, attendee_id: number) => {
   const { event_id, tickets_booked } = payload;
-  //   console.log(title);
-
-  //const attendee_id = organizer_id;
 
   const client = await pool.connect();
 
@@ -137,14 +134,12 @@ const cancelBookingFromDB = async (id: string, attendee_id: number) => {
     booking.rows[0].event_id,
   ]);
 
-  //Check event date
   if (new Date(event.rows[0].date).getTime() < Date.now()) {
     throw Object.assign(new Error("Event has already passed"), {
       statusCode: 400,
     });
   }
 
-  //Release seats
   await pool.query(
     `UPDATE events
        SET available_seats = available_seats + $1,

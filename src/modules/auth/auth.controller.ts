@@ -34,7 +34,6 @@ const createUser = async (req: Request, res: Response) => {
     } else {
       res.status(400).json({
         success: false,
-        //message: error?.message,
         message:
           error instanceof Error ? error.message : "Something went wrong",
       });
@@ -49,17 +48,6 @@ const loginUser = async (req: Request, res: Response) => {
     const result = await authService.loginUserIntoDB(req.body);
     console.log(result);
 
-    //const { refreshToken } = result;
-
-    /*res.cookie("refreshToken", refreshToken, {
-      secure: false, // http -> false , https -> true / In Production -> true
-      httpOnly: true, // Prevent XSS attack
-      sameSite: "lax", // "none" , "strict", "lax" -> CSRF
-      // maxAge
-      path: "/",
-      domain: "localhost", // .example.com
-    });*/
-
     sendResponse(res, {
       statusCode: 200,
       success: true,
@@ -67,21 +55,16 @@ const loginUser = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: unknown) {
-    //catch (error: any) {
     if (error instanceof Error && error.message == "Invalid credentials!!") {
       sendResponse(res, {
-        //statusCode: 500,
         statusCode: 401,
         success: false,
-        //message: error?.message,
         message: "Invalid email or password",
       });
     } else {
       sendResponse(res, {
-        //statusCode: 500,
         statusCode: 400,
         success: false,
-        //message: error?.message,
         message:
           error instanceof Error ? error.message : "Something went wrong",
       });
@@ -89,29 +72,7 @@ const loginUser = async (req: Request, res: Response) => {
   }
 };
 
-/*const generateToken = async (req: Request, res: Response) => {
-  try {
-    // console.log(req.cookies.refreshToken);
-    const result = await authService.generateAccessToken(
-      req.cookies.refreshToken,
-    );
-
-    res.status(200).json({
-      success: true,
-      message: "Access token generated successfully!",
-      data: result,
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
-  }
-};*/
-
 export const authController = {
   createUser,
   loginUser,
-  //generateToken,
 };

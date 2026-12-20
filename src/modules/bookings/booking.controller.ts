@@ -25,7 +25,6 @@ const getAllBookingsForUser = async (req: Request, res: Response) => {
   try {
     const result = await bookingService.getAllBookingsFromDB(req.user!.id);
 
-    // console.log(result);
     return res.status(200).json({
       success: true,
       message: "Bookings retrieved successfully!",
