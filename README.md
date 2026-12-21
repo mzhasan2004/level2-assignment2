@@ -1,6 +1,7 @@
-I developed a modular backend API for managing events, booking tickets, user registration with role-based access control.
+I developed a modular backend API for managing events, booking tickets and user registration with role-based access control.
 Live Deployment
-Base URL: VERCEL_OR_RAILWAY_DEPLOYMENT_URL
+Base URL: https://event-hive-bice-nu.vercel.app/
+API URL: https://event-hive-bice-nu.vercel.app/api/v1/
 GitHub Repository
 https://github.com/mzhasan2004/level2-assignment2
 
@@ -50,7 +51,8 @@ Project Setup
 5. Run the development server
    npx tsx src/server.ts
    The API will be available at:
-   http://localhost:5000
+   http://localhost:5000/api/v1/
+   Base URL: http://localhost:5000
 
 Environment Variables
 Variable Description
